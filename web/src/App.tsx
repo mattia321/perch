@@ -6,6 +6,7 @@ import { safeModes } from "./modes";
 import { DictationEnv, DictationOffer, DictationShown } from "./dictate";
 import { DictationInstall } from "./dictate-install";
 import { archivedThreads, threadChoices, workspaceThreads } from "./threads";
+import { ThreadTitles, useTitleOf } from "./thread-titles";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type AgentHost, AgentLogs, PermissionAnswer, QuestionAnswer, visible } from "./agent";
 import { Connection, type Status } from "./connection";
@@ -757,6 +758,7 @@ function Session({ name, openHome, systemLight, onRetry, onPaired }: SessionProp
   }, [live, focused, focusedRing]);
 
   const projects = useMemo(() => buildTree(workspaces, panes, chatsDir), [workspaces, panes, chatsDir]);
+  const titleOf = useTitleOf(agentLogs, panes, presets);
   const items = useMemo(() => inboxItems(projects, dismissed), [projects, dismissed]);
 
   const panesRef = useRef(panes);
@@ -2193,6 +2195,7 @@ function Session({ name, openHome, systemLight, onRetry, onPaired }: SessionProp
 
   if (phone) {
     return (
+      <ThreadTitles.Provider value={titleOf}>
       <DictationEnv.Provider value={env}>
         <DictationOffer.Provider value={openDictation}>
         <Phone
@@ -2243,6 +2246,7 @@ function Session({ name, openHome, systemLight, onRetry, onPaired }: SessionProp
         />
         </DictationOffer.Provider>
       </DictationEnv.Provider>
+      </ThreadTitles.Provider>
     );
   }
 
@@ -2261,6 +2265,7 @@ function Session({ name, openHome, systemLight, onRetry, onPaired }: SessionProp
           : (wsLabel ?? "No workspace");
 
   return (
+    <ThreadTitles.Provider value={titleOf}>
     <DictationEnv.Provider value={env}>
       <DictationOffer.Provider value={openDictation}>
       <div className="app">
@@ -2453,6 +2458,7 @@ function Session({ name, openHome, systemLight, onRetry, onPaired }: SessionProp
       </div>
       </DictationOffer.Provider>
     </DictationEnv.Provider>
+    </ThreadTitles.Provider>
   );
 }
 
